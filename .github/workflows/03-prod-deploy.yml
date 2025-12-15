@@ -1,0 +1,66 @@
+name: 🔒 3. Prod Deployment & Rollback
+
+on:
+    push:
+        branches: [main] # Triggered by the Promotion PR merge
+    workflow_dispatch:
+        inputs:
+            tag_to_rollback_to:
+                description: "Tag to Rollback to (e.g., prod-2025-01)"
+                required: true
+
+jobs:
+    deploy_prod:
+        runs-on: ubuntu-latest
+        name: ☁️ Deploy to Production
+        # 🛑 THIS IS THE GATE: GitHub will pause here and ask for your approval
+        environment:
+            name: Production
+            url: https://prod.example.com
+
+        steps:
+            # 1. Determine if this is a regular deploy or a rollback
+            - name: 🔎 Determine Ref to Deploy
+              id: get_ref
+              run: |
+                  if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+                    echo "mode=ROLLBACK" >> $GITHUB_OUTPUT
+                    echo "ref=${{ inputs.tag_to_rollback_to }}" >> $GITHUB_OUTPUT
+                    echo "🔹 MANUAL ROLLBACK initiated to tag: ${{ inputs.tag_to_rollback_to }}"
+                  else
+                    echo "mode=NORMAL" >> $GITHUB_OUTPUT
+                    echo "ref=${{ github.sha }}" >> $GITHUB_OUTPUT
+                    echo "🔹 Normal Deployment from MAIN."
+                  fi
+
+            # 2. Checkout the specific version (Latest Main OR Old Tag)
+            - name: Checkout Code
+              uses: actions/checkout@v4
+              with:
+                  ref: ${{ steps.get_ref.outputs.ref }}
+
+            - name: 📦 Mock Build (Production)
+              run: |
+                  echo "🔹 Building project for PROD..."
+                  sleep 3
+                  echo "✅ Build complete."
+
+            - name: 🚀 Mock Deploy to Azure (Prod)
+              run: |
+                  echo "🔹 Uploading to Azure Static Web Apps (PROD Slot)..."
+                  sleep 5
+                  echo "✅ Deployment Successful to PROD!"
+
+            # 3. Auto-Tag on Success (Only for normal pushes, not rollbacks)
+            - name: 🏷️ Auto-Tag Release
+              if: steps.get_ref.outputs.mode == 'NORMAL'
+              run: |
+                  # Generate a mock tag name based on date/time
+                  TAG_NAME="prod-$(date +'%Y%m%d-%H%M')"
+                  echo "🔹 Creating git tag: $TAG_NAME"
+
+                  # In a real repo, we would push this tag. 
+                  # For this test, we just echo it.
+                  # git tag $TAG_NAME
+                  # git push origin $TAG_NAME
+                  echo "✅ Tag '$TAG_NAME' created and pushed."

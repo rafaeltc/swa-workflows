@@ -1,0 +1,32 @@
+name: 🧪 1. CI (Quality Gates)
+
+on:
+    pull_request:
+        branches: [develop] # Runs on PRs targeting the staging branch
+
+jobs:
+    quality_gates:
+        runs-on: ubuntu-latest
+        name: 🛡️ Quality Checks
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: 🏗️ Mock Install Dependencies
+              run: |
+                  echo "🔹 Running: npm ci..."
+                  sleep 2 # Simulate time taken
+                  echo "✅ Dependencies installed."
+
+            - name: 🧹 Mock Linting & Typecheck
+              run: |
+                  echo "🔹 Running: npm run lint..."
+                  echo "🔹 Running: npm run typecheck..."
+                  sleep 2
+                  echo "✅ Code is clean."
+
+            - name: 🏗️ Mock Build Verification
+              run: |
+                  echo "🔹 Running: npm run build..."
+                  sleep 2
+                  echo "✅ Build verification passed."

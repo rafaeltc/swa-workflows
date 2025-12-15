@@ -1,0 +1,32 @@
+name: 🚀 2. Dev Deployment
+
+on:
+    push:
+        branches: [develop] # Triggers automatically when PR is merged to develop
+
+jobs:
+    deploy_dev:
+        runs-on: ubuntu-latest
+        name: ☁️ Deploy to Dev
+        environment:
+            name: Development # No protection rules needed here
+            url: https://dev.example.com
+
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: 📦 Mock Build Artifact
+              run: |
+                  echo "🔹 Building project for DEV..."
+                  mkdir build
+                  echo "<html><body>Dev Version: ${{ github.sha }}</body></html>" > build/index.html
+                  sleep 3
+                  echo "✅ Build complete."
+
+            - name: 🚀 Mock Deploy to Azure (Dev)
+              run: |
+                  echo "🔹 Uploading to Azure Static Web Apps (DEV Slot)..."
+                  echo "🔹 API Token: *** (Simulated)"
+                  sleep 5
+                  echo "✅ Deployment Successful to DEV!"
